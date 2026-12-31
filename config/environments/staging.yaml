@@ -1,0 +1,6 @@
+coordination:
+  daemons:
+    polling:
+      interval_ms: 30000
+    automation:
+      interval_ms: 300000

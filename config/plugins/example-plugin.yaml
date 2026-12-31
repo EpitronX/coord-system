@@ -1,0 +1,15 @@
+plugin:
+  name: "example-plugin"
+  version: "1.0.0"
+  description: "Plugin d'exemple pour étendre la coordination"
+  enabled: true
+  tasks:
+    - name: "custom-health-check"
+      cron: "*/10 * * * *"
+      script: "scripts/custom-health-check.ts"
+      args: []
+  hooks:
+    - event: "on_task_complete"
+      action: "notify"
+      config:
+        webhook_url: ""

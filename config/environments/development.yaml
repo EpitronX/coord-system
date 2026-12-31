@@ -1,0 +1,13 @@
+project:
+  commands:
+    install: "npm ci"
+    qa: "npm run qa"
+coordination:
+  daemons:
+    polling:
+      interval_ms: 10000
+    automation:
+      interval_ms: 60000
+  limits:
+    max_coordN: 5
+    max_subagents_per_coordN: 5

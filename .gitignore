@@ -1,0 +1,24 @@
+﻿# Dépendances
+node_modules/
+
+# Build / cache
+dist/
+.tmp/
+*.tsbuildinfo
+
+# Environnement local
+.env
+.env.*
+!.env.example
+
+# Logs & runtime coord
+logs/
+*.log
+docs/rsi-history.md
+docs/rsi-pending-approvals.md
+
+# OS / éditeur
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

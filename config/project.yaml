@@ -1,0 +1,30 @@
+project:
+  name: "VotreProjet"
+  description: "Description de votre projet"
+  version: "1.0.0"
+  repository: ""
+  tech_stack:
+    runtime: "Node.js"
+    framework: "Next.js"
+    language: "TypeScript"
+    orm: "Drizzle"
+    tests: "Vitest"
+    styling: "Tailwind"
+    container: "Docker"
+  commands:
+    install: "npm ci"
+    lint: "npm run lint"
+    test: "npm test"
+    typecheck: "npx tsc --noEmit"
+    build: "npm run build"
+    qa: "npm run qa"
+  git:
+    default_branch: "main"
+    work_branch: "develop"
+    remote: "origin"
+  environment:
+    default: "development"
+    supported:
+      - "development"
+      - "staging"
+      - "production"

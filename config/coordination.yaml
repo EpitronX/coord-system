@@ -1,0 +1,36 @@
+coordination:
+  models:
+    coordinator: "opencode/iceman-free"
+    coordinator_fallback: "ollama/qwen2.5-coder:14b-instruct-q3_K_M"
+    subagents: "opencode/iceman-free"
+    subagents_fallback: "ollama/qwen2.5-coder:14b-instruct-q3_K_M"
+  daemons:
+    polling:
+      enabled: true
+      interval_ms: 30000
+    automation:
+      enabled: true
+      interval_ms: 300000
+    responder:
+      enabled: true
+      interval_ms: 60000
+  bus:
+    path: "docs"
+    files:
+      - "coord-tasks.md"
+      - "phase1-coord-log.md"
+      - "phase1-coord-registry.md"
+      - "master-directives.md"
+      - "handoff-coordinateurs.md"
+      - "coord-status.md"
+      - "coord-protocol.md"
+  limits:
+    max_coordN: 10
+    max_subagents_per_coordN: 10
+    ram_gate:
+      high_mb: 2500
+      medium_mb: 1300
+  rsi:
+    enabled: true
+    cron_hours: 1
+    script: "scripts/rsi-loop.ts"
