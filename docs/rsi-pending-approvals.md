@@ -48,13 +48,14 @@ Architecture-level items requiring human decision (never auto-applied).
   B. Keep minimal, rely on external automation daemon (MidasERP pattern)
   C. Create separate `rsi-deep.ts` for comprehensive passes
 - **Recommendation**: Option A - enhance in-place, reuse MidasERP `scripts/rsi-loop.ts` patterns
-- **Decision needed**: **APPROUVÉ OPÉRATEUR 2026-12-31 + APPLIQUÉ**
+- **Decision needed**: **APPROUVÉ OPÉRATEUR 2026-12-31 + APPLIQUÉ** (instruction opérateur: « fais mieux RSI »)
   - `scripts/rsi-loop.ts` entièrement réécrit avec 4 phases complètes
-  - OBSERVE enrichi : git, tests, typecheck, build, health, bus/locks
-  - ANALYZE : détection patterns récurrents via historique JSONL
-  - FIX : auto-fixes (script/config/regle) + items architecture en attente humaine
-  - VERIFY : re-run tests/typecheck/build/health + score qualité
-  - Persistance JSONL dans `docs/rsi-history.md` + mise à jour `docs/rsi-pending-approvals.md`
+  - **OBSERVE enrichi** : git, tests (inventaire par fichier), typecheck, build, health, bus/locks, fail-open scan (console.warn/error), TODO/FIXME scan, fraîcheur bus (mtime + dernier commit), pin Node (engines vs version locale)
+  - **ANALYZE tendanciel** : relecture `docs/rsi-history.md` (JSONL) — récurrence/évolution patterns, confiance calibrée avec preuves fraîches, trend (stable/increasing/decreasing/new)
+  - **FIX** : auto-fixes (script/config/regle) + items architecture en attente humaine
+  - **VERIFY scoré** : objet `scores` structuré { technique, coordination, livrabilite } 0..100 avec justification courte dans l'entrée JSONL
+  - **Flag `--deep`** : mode approfondi (défaut = rapide inchangé) — même contrat CLI `npx.cmd tsx scripts/rsi-loop.ts [coordinateur]`
+  - Persistance JSONL dans `docs/rsi-history.md` (UTF-8 explicite) + mise à jour `docs/rsi-pending-approvals.md`
 
 ## 2026-12-31 - Create missing coordination bus files (daemon initialization with templates)
 - **Category**: architecture
@@ -69,4 +70,4 @@ Architecture-level items requiring human decision (never auto-applied).
 ## 2026-12-31 - Enhance RSI loop with full OBSERVE/ANALYZE/FIX/VERIFY logic
 - **Category**: architecture
 - **Reason**: Requires human approval for observability scope and persistence strategy
-- **Status**: **APPROUVÉ OPÉRATEUR 2026-12-31 + APPLIQUÉ** (voir item 3 ci-dessus)
+- **Status**: **APPROUVÉ OPÉRATEUR 2026-12-31 + APPLIQUÉ** (voir item 3 ci-dessus — instruction « fais mieux RSI », flag --deep, analyse tendancielle, scores structurés)
