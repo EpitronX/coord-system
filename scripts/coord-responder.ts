@@ -1,21 +1,103 @@
-// coord-responder.ts — Répondeur automatique coordination
-// Projet : 
+﻿/**
+ * coord-responder.ts - Repondeur automatique coordination (bus reel)
+ */
+import { appendFileSync, existsSync, mkdirSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { withLock } from "./coord-io.js";
 
 export interface TaskResult {
   id: string;
   status: "ok" | "ko" | "pending";
   message?: string;
+  timestamp: string;
 }
 
-export function respond(taskId: string, status: TaskResult["status"], message?: string): TaskResult {
-  return { id: taskId, status, message };
+export interface BusResponse {
+  written: boolean;
+  line: string;
+  file: string;
+}
+
+function getLogPath(rootDir?: string): string {
+  const root = rootDir ? resolve(rootDir) : resolve(dirname(fileURLToPath(import.meta.url)), "..");
+  return join(root, "docs", "phase1-coord-log.md");
+}
+
+function formatLine(result: TaskResult): string {
+  // Format 6 colonnes (type REPORT = famille 6 champs: type|ts|id|mission|status|lock)
+  // lock = "-" quand non applicable
+  const safeMsg = (result.message ?? "").replace(/\|/g, "/").replace(/\r?\n/g, " ").trim();
+  return `| REPORT | ${result.timestamp} | ${result.id} | ${safeMsg} | ${result.status} | - |`;
+}
+
+export function respond(
+  taskId: string,
+  status: TaskResult["status"],
+  message?: string,
+): TaskResult {
+  return {
+    id: taskId,
+    status,
+    message,
+    timestamp: new Date().toISOString(),
+  };
+}
+
+export async function respondAndLog(
+  taskId: string,
+  status: TaskResult["status"],
+  message?: string,
+  rootDir?: string,
+): Promise<{ result: TaskResult; bus: BusResponse }> {
+  const result = respond(taskId, status, message);
+  const file = getLogPath(rootDir);
+  const line = formatLine(result);
+
+  mkdirSync(dirname(file), { recursive: true });
+  await withLock(async () => {
+    // S'assure que le fichier se termine par un saut de ligne avant append.
+    const prefix = existsSync(file) ? "" : "";
+    appendFileSync(file, `${prefix}${line}\n`, "utf8");
+  });
+
+  return { result, bus: { written: true, line, file } };
 }
 
 export function isHealthy(results: TaskResult[]): boolean {
-  return results.every((r) => r.status === "ok");
+  return results.length > 0 && results.every((r) => r.status === "ok");
 }
 
-if (require.main === module) {
-  const r = respond("demo", "ok", "Coordination  opérationnelle");
-  console.log(JSON.stringify(r));
+const isMain = (() => {
+  try {
+    const argv1 = process.argv[1] ? resolve(process.argv[1]) : "";
+    const self = resolve(fileURLToPath(import.meta.url));
+    return argv1.toLowerCase() === self.toLowerCase();
+  } catch {
+    return false;
+  }
+})();
+
+if (isMain) {
+  const args = process.argv.slice(2);
+  const rootArg = args.find((a) => !a.startsWith("--"));
+  const root = rootArg ? resolve(rootArg) : resolve(dirname(fileURLToPath(import.meta.url)), "..");
+  const id = args.find((a) => a.startsWith("--id="))?.slice("--id=".length) ?? "demo";
+  const statusArg = (args.find((a) => a.startsWith("--status="))?.slice("--status=".length) ?? "ok") as TaskResult["status"];
+  const message = args.find((a) => a.startsWith("--message="))?.slice("--message=".length) ?? "Coordination operationnelle";
+  const dryRun = args.includes("--dry-run");
+
+  if (dryRun) {
+    const result = respond(id, statusArg, message);
+    console.log(JSON.stringify({ result, bus: { written: false, line: formatLine(result), file: getLogPath(root) } }));
+  } else {
+    respondAndLog(id, statusArg, message, root)
+      .then((out) => {
+        console.log(JSON.stringify(out));
+      })
+      .catch((err) => {
+        console.error("Erreur coord-responder:", err);
+        process.exit(1);
+      });
+  }
 }

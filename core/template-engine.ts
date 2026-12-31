@@ -1,3 +1,5 @@
+﻿import { readFileSync } from "node:fs";
+
 /**
  * Moteur de templates Handlebars-like (implémentation pure, sans dépendance).
  *
@@ -905,8 +907,18 @@ export function render(
 }
 
 /** Export par défaut pratique. */
+export function renderTemplate(
+  templatePath: string,
+  context: Record<string, unknown>,
+  options?: RenderOptions,
+): string {
+  const template = readFileSync(templatePath, "utf8");
+  return render(template, context, options);
+}
+
 export default {
   render,
+  renderTemplate,
   compile,
   registerPartial,
   registerHelper,
@@ -916,3 +928,4 @@ export default {
   setStrictMode,
   isStrictMode,
 };
+

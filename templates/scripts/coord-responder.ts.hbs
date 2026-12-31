@@ -1,5 +1,5 @@
-// coord-responder.ts — Répondeur automatique coordination
-// Projet : 
+﻿// coord-responder.ts - Repondeur automatique coordination
+import { pathToFileURL } from "node:url";
 
 export interface TaskResult {
   id: string;
@@ -7,15 +7,24 @@ export interface TaskResult {
   message?: string;
 }
 
-export function respond(taskId: string, status: TaskResult["status"], message?: string): TaskResult {
+export function respond(
+  taskId: string,
+  status: TaskResult["status"],
+  message?: string,
+): TaskResult {
   return { id: taskId, status, message };
 }
 
 export function isHealthy(results: TaskResult[]): boolean {
-  return results.every((r) => r.status === "ok");
+  return results.length > 0 && results.every((r) => r.status === "ok");
 }
 
-if (require.main === module) {
-  const r = respond("demo", "ok", "Coordination  opérationnelle");
+const isMain =
+  typeof process !== "undefined" &&
+  !!process.argv[1] &&
+  import.meta.url === pathToFileURL(process.argv[1]).href;
+
+if (isMain) {
+  const r = respond("demo", "ok", "Coordination operationnelle");
   console.log(JSON.stringify(r));
 }

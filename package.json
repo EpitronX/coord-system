@@ -1,8 +1,8 @@
-{
+﻿{
   "name": "coord-system",
   "version": "0.1.0",
   "private": true,
-  "description": "Système de coordination multi-agents (COORD1..N) — scripts, templates et configuration.",
+  "description": "Systeme de coordination multi-agents (COORD1..N) - scripts, templates et configuration.",
   "license": "UNLICENSED",
   "type": "module",
   "scripts": {
@@ -15,9 +15,13 @@
     "coord:install": "tsx scripts/install-coord.ts",
     "locks:clean": "tsx scripts/clean-locks.ts",
     "rsi:loop": "tsx scripts/rsi-loop.ts",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "lint": "tsc --noEmit",
+    "test": "tsx --test scripts/*.test.ts",
+    "build": "tsc -p tsconfig.json --noEmit false --outDir dist --rootDir . --declaration false --sourceMap false"
   },
   "dependencies": {
+    "commander": "^13.1.0",
     "handlebars": "^4.7.8",
     "yaml": "^2.8.1"
   },

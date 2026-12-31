@@ -1,5 +1,4 @@
-// saga-coordinator.ts — Coordinateur Saga (transactions distribuées)
-// Projet : 
+﻿// saga-coordinator.ts - Coordinateur Saga (transactions distribuees)
 
 export interface SagaStep {
   name: string;
@@ -10,10 +9,15 @@ export interface SagaStep {
 export class SagaCoordinator {
   private steps: SagaStep[] = [];
   private executed: SagaStep[] = [];
+  private readonly maxSteps: number;
+
+  constructor(maxSteps = 20) {
+    this.maxSteps = maxSteps;
+  }
 
   add(step: SagaStep): this {
-    if (this.steps.length >= ) {
-      throw new Error("Max étapes saga atteint");
+    if (this.steps.length >= this.maxSteps) {
+      throw new Error(`Max etapes saga atteint (${this.maxSteps})`);
     }
     this.steps.push(step);
     return this;
@@ -36,9 +40,13 @@ export class SagaCoordinator {
       try {
         await step.compensate();
       } catch (e) {
-        console.error("Compensation échouée:", step.name, e);
+        console.error("Compensation echouee:", step.name, e);
       }
     }
     this.executed = [];
+  }
+
+  getExecutedCount(): number {
+    return this.executed.length;
   }
 }

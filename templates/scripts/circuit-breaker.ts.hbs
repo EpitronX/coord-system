@@ -1,16 +1,27 @@
-// circuit-breaker.ts — Disjoncteur coordination
-// Projet : 
+﻿// circuit-breaker.ts - Disjoncteur coordination
 
-export type State = "closed" | "open" | "half-open";
+export type CircuitState = "closed" | "open" | "half-open";
+
+export interface CircuitBreakerOptions {
+  threshold?: number;
+  resetMs?: number;
+  halfOpenMax?: number;
+}
 
 export class CircuitBreaker {
-  private state: State = "closed";
+  private state: CircuitState = "closed";
   private failures = 0;
   private openedAt = 0;
-  private readonly threshold = ;
-  private readonly resetMs = ;
-  private readonly halfOpenMax = ;
   private halfOpenCalls = 0;
+  private readonly threshold: number;
+  private readonly resetMs: number;
+  private readonly halfOpenMax: number;
+
+  constructor(options: CircuitBreakerOptions = {}) {
+    this.threshold = options.threshold ?? 5;
+    this.resetMs = options.resetMs ?? 30_000;
+    this.halfOpenMax = options.halfOpenMax ?? 1;
+  }
 
   async execute<T>(fn: () => Promise<T>): Promise<T> {
     if (this.state === "open") {
@@ -22,7 +33,10 @@ export class CircuitBreaker {
       }
     }
     if (this.state === "half-open" && this.halfOpenCalls >= this.halfOpenMax) {
-      throw new Error("Circuit half-open saturé");
+      throw new Error("Circuit half-open sature");
+    }
+    if (this.state === "half-open") {
+      this.halfOpenCalls += 1;
     }
     try {
       const res = await fn();
@@ -36,18 +50,23 @@ export class CircuitBreaker {
 
   private onSuccess(): void {
     this.failures = 0;
+    this.halfOpenCalls = 0;
     this.state = "closed";
   }
 
   private onFailure(): void {
     this.failures += 1;
-    if (this.failures >= this.threshold) {
+    if (this.state === "half-open" || this.failures >= this.threshold) {
       this.state = "open";
       this.openedAt = Date.now();
     }
   }
 
-  getState(): State {
+  getState(): CircuitState {
     return this.state;
+  }
+
+  getFailures(): number {
+    return this.failures;
   }
 }

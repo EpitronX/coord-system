@@ -1,17 +1,30 @@
-// coord-status.ts — Statut coordination
-// Projet : 
+﻿// coord-status.ts - Statut coordination
 
-export function status() {
+export interface CoordStatus {
+  project: string;
+  coordinator_model: string;
+  max_parallel_agents: number;
+  rsi_enabled: boolean;
+  circuit_breaker_enabled: boolean;
+  saga_enabled: boolean;
+}
+
+export function status(): CoordStatus {
   return {
-    project: "",
-    coordinator_model: "",
-    max_parallel_agents: ,
-    rsi_enabled: ,
-    circuit_breaker_enabled: ,
-    saga_enabled: ,
+    project: "VotreProjet",
+    coordinator_model: "opencode/iceman-free",
+    max_parallel_agents: 10,
+    rsi_enabled: true,
+    circuit_breaker_enabled: true,
+    saga_enabled: true,
   };
 }
 
-if (require.main === module) {
+const isMain =
+  typeof process !== "undefined" &&
+  process.argv[1] &&
+  import.meta.url === new URL(`file://${process.argv[1].replace(/\\/g, "/")}`).href;
+
+if (isMain) {
   console.log(JSON.stringify(status(), null, 2));
 }

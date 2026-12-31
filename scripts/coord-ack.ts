@@ -1,7 +1,7 @@
-import * as fs from 'fs';
-import * as path from 'path';
-import { fileURLToPath } from 'node:url';
-import { withLock } from './coord-io';
+import * as fs from "node:fs";
+import * as path from "node:path";
+import { fileURLToPath } from "node:url";
+import { withLock } from "./coord-io.js";
 
 const LOG_FILE = path.join(process.cwd(), 'docs', 'phase1-coord-log.md');
 

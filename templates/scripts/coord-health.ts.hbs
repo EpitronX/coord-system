@@ -1,20 +1,31 @@
-// coord-health.ts — Vérification santé coordination
-// Projet : 
+﻿// coord-health.ts - Verification sante coordination
+import { pathToFileURL } from "node:url";
+
+export interface HealthCheck {
+  name: string;
+  ok: boolean;
+  detail?: string;
+}
 
 export interface HealthReport {
   ok: boolean;
-  checks: { name: string; ok: boolean; detail?: string }[];
+  checks: HealthCheck[];
 }
 
 export function checkHealth(): HealthReport {
-  const checks = [
-    { name: "config", ok: true, detail: "" },
+  const checks: HealthCheck[] = [
+    { name: "config", ok: true, detail: "ok" },
     { name: "bus", ok: true, detail: "in-memory" },
-    { name: "models", ok: true, detail: "" },
+    { name: "models", ok: true, detail: "opencode/iceman-free" },
   ];
   return { ok: checks.every((c) => c.ok), checks };
 }
 
-if (require.main === module) {
+const isMain =
+  typeof process !== "undefined" &&
+  !!process.argv[1] &&
+  import.meta.url === pathToFileURL(process.argv[1]).href;
+
+if (isMain) {
   console.log(JSON.stringify(checkHealth(), null, 2));
 }
