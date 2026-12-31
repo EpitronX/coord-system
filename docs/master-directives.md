@@ -1,0 +1,22 @@
+# Fichier de bus : master-directives.md
+
+## Rôle
+Directives stratégiques émises par COORD1 pour guider l'ensemble du système de coordination. Contient les décisions d'architecture, règles de gouvernance, seuils d'alerte et politiques globales.
+
+## Format
+Sections Markdown structurées :
+- **Gouvernance** : règles de décision, seuils d'escalade
+- **Architecture** : choix techniques validés, patterns obligatoires
+- **Sécurité** : politiques d'accès, rotation secrets, audit
+- **Opérations** : seuils RSI, health checks, maintenance
+
+## Exemple
+## Gouvernance
+- Parallélisme max : 10 coordinateurs (COORD1 + 9 COORDN)
+- QA obligatoire après chaque vague : lint → typecheck → test → build
+
+## Initialisation
+Créé au premier démarrage de `coord-automation` si absent. Contenu minimal : en-tête + sections vides.
+
+## Mise à jour
+Uniquement par COORD1 via `coord-responder` (type INSTRUCTION COORD1).

@@ -14,6 +14,42 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadCoordConfig } from "../core/config-loader.js";
 
+const BUS_TEMPLATE_DIR = join(dirname(fileURLToPath(import.meta.url)), "..", "templates", "bus");
+
+const BUS_TEMPLATES: Record<string, string> = {
+  "coord-tasks.md": "coord-tasks.md.hbs",
+  "phase1-coord-log.md": "phase1-coord-log.md.hbs",
+  "phase1-coord-registry.md": "phase1-coord-registry.md.hbs",
+  "master-directives.md": "master-directives.md.hbs",
+  "handoff-coordinateurs.md": "handoff-coordinateurs.md.hbs",
+  "coord-status.md": "coord-status.md.hbs",
+  "coord-protocol.md": "coord-protocol.md.hbs",
+};
+
+export function ensureBusFile(rootDir: string, fileName: string): void {
+  const docsDir = join(rootDir, "docs");
+  const targetPath = join(docsDir, fileName);
+  if (existsSync(targetPath)) return;
+  const templateName = BUS_TEMPLATES[fileName];
+  if (!templateName) return;
+  const templatePath = join(BUS_TEMPLATE_DIR, templateName);
+  if (!existsSync(templatePath)) return;
+  try {
+    const template = readFileSync(templatePath, "utf8");
+    mkdirSync(docsDir, { recursive: true });
+    writeFileSync(targetPath, template, "utf8");
+  } catch {
+    // Ignore
+  }
+}
+
+export function ensureAllBusFiles(rootDir: string, busFiles?: string[]): void {
+  const files = busFiles ?? Object.keys(BUS_TEMPLATES);
+  for (const fileName of files) {
+    ensureBusFile(rootDir, fileName);
+  }
+}
+
 export interface HealthCheck {
   name: string;
   ok: boolean;

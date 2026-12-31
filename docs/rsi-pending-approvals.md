@@ -19,7 +19,9 @@ Architecture-level items requiring human decision (never auto-applied).
   B. Create all files at install time (`coord:install` script)
   C. Make daemons resilient to missing files (current: health check treats registry as optional)
 - **Recommendation**: Option A - templates + lazy init, consistent with `syncRegistry` pattern
-- **Decision needed**: [PENDING]
+- **Decision needed**: **APPROUVÉ OPÉRATEUR 2026-12-31 + APPLIQUÉ**
+  - Templates créés dans `templates/bus/` (7 fichiers .hbs)
+  - Initialisation paresseuse ajoutée dans `coord-polling.ts`, `coord-health.ts`, `coord-responder.ts`, `coord-doctor.ts`
 
 ### 2. Node v26.15.1 daemon compatibility (heartbeat timing)
 - **Context**: Known issue from MidasERP RSI - daemons show stale heartbeats on Node 26.15.1
@@ -33,7 +35,10 @@ Architecture-level items requiring human decision (never auto-applied).
   B. Use `setInterval` with drift correction (already partially implemented)
   C. Switch to `setTimeout` recursive scheduling (current polling uses this)
 - **Recommendation**: Option A + C - pin Node 22 LTS for production, keep recursive setTimeout
-- **Decision needed**: [PENDING]
+- **Decision needed**: **APPROUVÉ OPÉRATEUR 2026-12-31 + APPLIQUÉ**
+  - `engines: { "node": ">=22 <23" }` ajouté dans `package.json`
+  - Note de compatibilité ajoutée dans `README.md`
+  - `coord-automation.ts` migré vers `setTimeout` récursif (pattern déjà utilisé par `coord-polling.ts`)
 
 ### 3. RSI loop enhancement (current implementation is minimal)
 - **Context**: `scripts/rsi-loop.ts` only checks git status, no deep analysis
@@ -43,4 +48,25 @@ Architecture-level items requiring human decision (never auto-applied).
   B. Keep minimal, rely on external automation daemon (MidasERP pattern)
   C. Create separate `rsi-deep.ts` for comprehensive passes
 - **Recommendation**: Option A - enhance in-place, reuse MidasERP `scripts/rsi-loop.ts` patterns
-- **Decision needed**: [PENDING]
+- **Decision needed**: **APPROUVÉ OPÉRATEUR 2026-12-31 + APPLIQUÉ**
+  - `scripts/rsi-loop.ts` entièrement réécrit avec 4 phases complètes
+  - OBSERVE enrichi : git, tests, typecheck, build, health, bus/locks
+  - ANALYZE : détection patterns récurrents via historique JSONL
+  - FIX : auto-fixes (script/config/regle) + items architecture en attente humaine
+  - VERIFY : re-run tests/typecheck/build/health + score qualité
+  - Persistance JSONL dans `docs/rsi-history.md` + mise à jour `docs/rsi-pending-approvals.md`
+
+## 2026-12-31 - Create missing coordination bus files (daemon initialization with templates)
+- **Category**: architecture
+- **Reason**: Requires decision on template content and initialization strategy
+- **Status**: **APPROUVÉ OPÉRATEUR 2026-12-31 + APPLIQUÉ** (voir item 1 ci-dessus)
+
+## 2026-12-31 - Node v26.15.1 daemon compatibility investigation
+- **Category**: architecture
+- **Reason**: Requires human decision on pinning Node 22 LTS vs fixing timer behavior
+- **Status**: **APPROUVÉ OPÉRATEUR 2026-12-31 + APPLIQUÉ** (voir item 2 ci-dessus)
+
+## 2026-12-31 - Enhance RSI loop with full OBSERVE/ANALYZE/FIX/VERIFY logic
+- **Category**: architecture
+- **Reason**: Requires human approval for observability scope and persistence strategy
+- **Status**: **APPROUVÉ OPÉRATEUR 2026-12-31 + APPLIQUÉ** (voir item 3 ci-dessus)

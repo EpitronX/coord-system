@@ -173,7 +173,7 @@ function construireTaches(): Tache[] {
 
 let cycleEnCours = false;
 let arretDemande = false;
-let timer: ReturnType<typeof setInterval> | null = null;
+let timer: ReturnType<typeof setTimeout> | null = null;
 
 function executerCycle(): void {
   if (cycleEnCours) {
@@ -237,7 +237,7 @@ function arreter(signal: string): void {
   arretDemande = true;
   log("shutdown", { signal });
   if (timer) {
-    clearInterval(timer);
+    clearTimeout(timer);
     timer = null;
   }
   // Laisse le cycle en cours finir proprement (les tâches vérifient arretDemande).
@@ -264,11 +264,20 @@ function demarrer(): void {
   process.on("SIGINT", () => arreter("SIGINT"));
   process.on("SIGTERM", () => arreter("SIGTERM"));
 
-  // Exécution immédiate puis cron périodique.
+  // Exécution immédiate puis cron périodique (recursive setTimeout pour compat Node 26).
   executerCycle();
-  timer = setInterval(() => {
-    executerCycle();
-  }, intervalleMs);
+  function planifierProchain(): void {
+    if (arretDemande) return;
+    timer = setTimeout(() => {
+      executerCycle();
+      planifierProchain();
+    }, intervalleMs);
+    // Permet au process de sortir naturellement si rien d'autre ne le retient.
+    if (typeof timer.unref === "function") {
+      timer.unref();
+    }
+  }
+  planifierProchain();
 }
 
 // API de compatibilité (ancien stub).

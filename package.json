@@ -5,6 +5,9 @@
   "description": "Systeme de coordination multi-agents (COORD1..N) - scripts, templates et configuration.",
   "license": "UNLICENSED",
   "type": "module",
+  "engines": {
+    "node": ">=22 <23"
+  },
   "scripts": {
     "coord:polling": "tsx scripts/coord-polling.ts",
     "coord:automation": "tsx scripts/coord-automation.ts",

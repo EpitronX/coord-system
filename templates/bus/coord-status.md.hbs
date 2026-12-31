@@ -1,0 +1,31 @@
+# Fichier de bus : coord-status.md
+
+## Rôle
+Rapport de statut périodique généré par `coord-polling` à chaque cycle. Fournit une vue d'ensemble synthétique de la santé du bus de coordination (heartbeats, locks, parallélisme, horodatages).
+
+## Format
+Markdown structuré avec sections :
+- **Métadonnées** : dernier poll, statut global, bus path, fichiers vérifiés, intervalle
+- **Résumé dérives** : compteurs par type (heartbeat_stale, lock_orphelin, parallelisme, horodatage_non_utc)
+- **Dérives détaillées** : tableau des anomalies détectées
+- **Rapport JSON brut** : dump complet pour analyse programmatique
+
+## Exemple
+# Coordination Status
+- Dernier poll: 2026-12-31T12:00:00Z
+- Statut: OK
+- Bus: `docs`
+- Fichiers verifies: 7
+- Intervalle polling: 30000 ms
+
+## Resume derives
+- Heartbeats stale: 0
+- Locks orphelins: 0
+- Parallelisme: 0
+- Horodatages non UTC: 0
+
+## Derives detectees
+Aucune derive detectee.
+
+## Mise à jour
+Réécrit à chaque cycle de polling (toutes les 30s par défaut). Ne pas éditer manuellement.

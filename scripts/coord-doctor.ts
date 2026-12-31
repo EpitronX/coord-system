@@ -192,6 +192,34 @@ function validateLocks(): ValidationResult {
 function main() {
   console.log('🔍 COORD DOCTOR — Validation schéma bus\n');
 
+  // Initialisation paresseuse des fichiers de bus depuis les templates
+  const docsDir = path.join(process.cwd(), 'docs');
+  const templateDir = path.join(process.cwd(), 'templates', 'bus');
+  const busFiles = [
+    'coord-tasks.md',
+    'phase1-coord-log.md',
+    'phase1-coord-registry.md',
+    'master-directives.md',
+    'handoff-coordinateurs.md',
+    'coord-status.md',
+    'coord-protocol.md',
+  ];
+  for (const file of busFiles) {
+    const target = path.join(docsDir, file);
+    if (!fs.existsSync(target)) {
+      const template = path.join(templateDir, `${file}.hbs`);
+      if (fs.existsSync(template)) {
+        try {
+          const content = fs.readFileSync(template, 'utf8');
+          fs.mkdirSync(docsDir, { recursive: true });
+          fs.writeFileSync(target, content, 'utf8');
+        } catch {
+          // Ignore
+        }
+      }
+    }
+  }
+
   const results = [validateLog(), validateRegistry(), validateLocks()];
   let totalErrors = 0, totalWarnings = 0;
 

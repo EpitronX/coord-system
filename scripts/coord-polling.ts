@@ -3,6 +3,44 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadCoordConfig } from "../core/config-loader.js";
 
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = dirname(__filename);
+const ROOT = resolve(__dirname, "..");
+
+const BUS_TEMPLATE_DIR = join(ROOT, "templates", "bus");
+
+const BUS_TEMPLATES: Record<string, string> = {
+  "coord-tasks.md": "coord-tasks.md.hbs",
+  "phase1-coord-log.md": "phase1-coord-log.md.hbs",
+  "phase1-coord-registry.md": "phase1-coord-registry.md.hbs",
+  "master-directives.md": "master-directives.md.hbs",
+  "handoff-coordinateurs.md": "handoff-coordinateurs.md.hbs",
+  "coord-status.md": "coord-status.md.hbs",
+  "coord-protocol.md": "coord-protocol.md.hbs",
+};
+
+function ensureBusFile(busDir: string, fileName: string): void {
+  const targetPath = join(busDir, fileName);
+  if (existsSync(targetPath)) return;
+  const templateName = BUS_TEMPLATES[fileName];
+  if (!templateName) return;
+  const templatePath = join(BUS_TEMPLATE_DIR, templateName);
+  if (!existsSync(templatePath)) return;
+  try {
+    const template = readFileSync(templatePath, "utf8");
+    mkdirSync(busDir, { recursive: true });
+    writeFileSync(targetPath, template, "utf8");
+  } catch {
+    // Ignore: le fichier sera lu comme absent au prochain cycle
+  }
+}
+
+function ensureAllBusFiles(busDir: string, busFiles: string[]): void {
+  for (const fileName of busFiles) {
+    ensureBusFile(busDir, fileName);
+  }
+}
+
 type JsonValue = string | number | boolean | null | JsonValue[] | { [key: string]: JsonValue };
 
 interface PollingConfig {
@@ -41,10 +79,6 @@ interface PollReport {
     horodatagesNonUtc: number;
   };
 }
-
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
-const ROOT = resolve(__dirname, "..");
 
 const DEFAULT_INTERVAL_MS = 30_000;
 const HEARTBEAT_STALE_MS = 120_000;
@@ -496,6 +530,7 @@ export async function startPolling(): Promise<void> {
   }
 
   mkdirSync(busDir, { recursive: true });
+  ensureAllBusFiles(busDir, bus.files);
   registerShutdownHandlers();
 
   // Premier poll immediat pour produire un etat initial.

@@ -1,10 +1,27 @@
 ﻿/**
  * coord-responder.ts - Repondeur automatique coordination (bus reel)
  */
-import { appendFileSync, existsSync, mkdirSync } from "node:fs";
+import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { withLock } from "./coord-io.js";
+
+const BUS_TEMPLATE_DIR = join(dirname(fileURLToPath(import.meta.url)), "..", "templates", "bus");
+
+function ensureLogTemplate(rootDir?: string): void {
+  const root = rootDir ? resolve(rootDir) : resolve(dirname(fileURLToPath(import.meta.url)), "..");
+  const logPath = join(root, "docs", "phase1-coord-log.md");
+  if (existsSync(logPath)) return;
+  const templatePath = join(BUS_TEMPLATE_DIR, "phase1-coord-log.md.hbs");
+  if (!existsSync(templatePath)) return;
+  try {
+    const template = readFileSync(templatePath, "utf8");
+    mkdirSync(dirname(logPath), { recursive: true });
+    writeFileSync(logPath, template, "utf8");
+  } catch {
+    // Ignore: appendFileSync créera le fichier vide si besoin
+  }
+}
 
 export interface TaskResult {
   id: string;
@@ -50,6 +67,7 @@ export async function respondAndLog(
   message?: string,
   rootDir?: string,
 ): Promise<{ result: TaskResult; bus: BusResponse }> {
+  ensureLogTemplate(rootDir);
   const result = respond(taskId, status, message);
   const file = getLogPath(rootDir);
   const line = formatLine(result);

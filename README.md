@@ -26,3 +26,10 @@ Structure initiale copiée depuis `MidasERP/.coord/` (commit initial).
 
 - Les fichiers de configuration contiennent des valeurs d'exemple : les ajuster avant usage.
 - Aucun secret ne doit être committé dans ce dépôt.
+
+## Compatibilité Node.js
+
+- **Version requise : Node 22 LTS** (`engines: { "node": ">=22 <23" }` dans `package.json`).
+- Node 26+ n'est **pas supporté** pour les daemons (`coord-polling`, `coord-automation`, `coord-responder`) en raison de changements de comportement sur `setInterval`/`setTimeout` et `timer.unref()` qui causent des détections de heartbeat stale erronées (faux positifs) et de la dérive d'intervalle.
+- Les daemons utilisent le pattern « recursive setTimeout » (planification du prochain tick à la fin du traitement courant) au lieu de `setInterval` pour garantir un intervalle stable et une libération propre de l'event loop.
+- Pour la production, utiliser `nvm use 22` ou un conteneur basé sur `node:22-alpine`.
