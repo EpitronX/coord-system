@@ -53,7 +53,7 @@ const LOCK_FILE_STALE_MS = 10 * 60 * 1000;
 
 let running = true;
 let timer: ReturnType<typeof setTimeout> | null = null;
-let pollInFlight: Promise<void> | null = null;
+let pollInFlight: Promise<PollReport> | null = null;
 
 function log(level: "info" | "warn" | "error", event: string, data: Record<string, JsonValue> = {}): void {
   const entry = {

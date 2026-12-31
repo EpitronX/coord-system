@@ -33,7 +33,10 @@ describe("coord-health", () => {
 describe("coord-responder", () => {
   it("construit une reponse", () => {
     const r = respond("t1", "ok", "fait");
-    assert.deepEqual(r, { id: "t1", status: "ok", message: "fait" });
+    assert.equal(r.id, "t1");
+    assert.equal(r.status, "ok");
+    assert.equal(r.message, "fait");
+    assert.ok(r.timestamp);
   });
   it("detecte la sante", () => {
     assert.equal(isHealthy([respond("a", "ok")]), true);

@@ -14,8 +14,7 @@ dist/
 # Logs & runtime coord
 logs/
 *.log
-docs/rsi-history.md
-docs/rsi-pending-approvals.md
+# docs/rsi-history.md and docs/rsi-pending-approvals.md are tracked (RSI audit trail)
 
 # OS / éditeur
 .DS_Store

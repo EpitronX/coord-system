@@ -48,10 +48,14 @@ function checkConfig(root: string, envName: string): HealthCheck {
     const config = loadCoordConfig(root, envName);
     const project = asRecord(config.project);
     const coordination = asRecord(config.coordination);
-    const name = asString(project.name, "");
-    const model = asString(asRecord(coordination.model).name, "");
+    // Config YAML files have top-level keys: project: {...}, coordination: {...}
+    const projectData = asRecord(project.project);
+    const coordinationData = asRecord(coordination.coordination);
+    const name = asString(projectData.name, "");
+    const models = asRecord(coordinationData.models);
+    const model = asString(models.coordinator, "");
     if (!name) return { name: "config", ok: false, detail: "project.name manquant" };
-    if (!model) return { name: "config", ok: false, detail: "coordination.model.name manquant" };
+    if (!model) return { name: "config", ok: false, detail: "coordination.models.coordinator manquant" };
     return { name: "config", ok: true, detail: `ok (${name}, ${model})` };
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
