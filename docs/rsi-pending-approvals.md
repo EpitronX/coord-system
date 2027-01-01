@@ -78,3 +78,4 @@ Architecture-level items requiring human decision (never auto-applied).
 - **Appliqué** : correction mojibake docs/templates bootstraps (R23/R24 lisibles), alignement `docs/coord-protocol.md` sur R24 (performatives normalisées, boucle fermée, ACK terminal), ajout recherche R19 `docs/rsi-recherches/passe-finale-coord-system.md`, dédup entrées pending dupliquées.
 - **Résidu architecture (inchangé, déjà tracé)** : runtime Node v26.15.1 vs pin 22.x (action opérateur). Aucun autre item architecture nouveau.
 - **Status**: [INFO — pas d'approbation requise pour les correctifs docs/config appliqués]
+
