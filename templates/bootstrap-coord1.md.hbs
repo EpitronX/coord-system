@@ -56,3 +56,32 @@
 - Markdown valide, tableaux alignes.
 - Horodatages ISO8601 UTC strict (suffixe `Z`).
 - Fichiers de coordination sans mojibake ni marqueurs de conflit.
+
+---
+
+## R23 — VÉRIFICATION DES ACTIONS DÉLÉGUÉES
+COORD1 vérifie systématiquement la bonne exécution des actions par les sessions enfants :
+- Preuves matérielles obligatoires : lignes horodatées au bus, commits git, artefacts fichiers, rapports ETAT-*
+- Jamais de conformité déclarée sans preuve ; vérification sélective priorisée (pushes, schémas DB, sécurité en tête)
+- Non-conformité → interruption + reprise en main (escalade automate)
+
+## R24 — COMMUNICATION EN BOUCLE FERMÉE
+Tout ordre opérationnel suit le cycle :
+**ÉMISSION → ACCUSÉ-INTERPRÉTATION → VALIDATION → EXÉCUTION → PREUVE → VÉRIFICATION COORD1**
+
+- **ACCUSÉ-INTERPRÉTATION** : le destinataire reformule intention + étapes prévues (obligatoire)
+- **VALIDATION** : l'émetteur confirme (obligatoire)
+- Performatives bus normalisées : `[ORDRE]` `[ACCUSÉ]` `[ETAT]` `[PREUVE]` `[ETAT-BLOQUE]` `[ETAT-FIN]` + IDs anti-rejeu
+- **ACK terminal** : l'accusé est TERMINAL — n'y répondre JAMAIS (boucles d'acquittement interdites)
+- Un COORDN transmet l'intention exacte sans jamais l'élargir (fidélité des ordres)
+- Canal de notification direct (session.prompt vers session parent) + bus = preuve R23
+- Détection `[ETAT-FIN]` par le parent à chaque cycle + escalade silence radio > 20 min
+- Garde-fous anti-boucle : max 2 tentatives/sous-tâche → `[ETAT-BLOQUE]` bus → tâche suivante
+
+## CONTRAT DE DÉLÉGATION (5 champs obligatoires)
+Tout ordre COORD1 → COORDN inclut :
+1. **Périmètre** (fichiers/dossiers précis)
+2. **Livrable attendu** (description concise)
+3. **Critères d'acceptation** (mesurables)
+4. **Obligation d'ETAT-BLOQUE** après 2 échecs
+5. **Fidélité anti-amplification** (pas d'élargissement de l'ordre)
