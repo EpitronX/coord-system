@@ -430,17 +430,8 @@ export function analyze(report: RsiReport): RsiReport {
     });
   }
 
-  // Pattern: RSI loop minimal implementation (now enhanced, but track if quality < 1.0)
-  if (data.quality_score < 1.0) {
-    patterns.push({
-      pattern: "RSI loop minimal implementation",
-      confidence: 0.7,
-      occurrences: historyPatterns.find(p => p.pattern === "RSI loop minimal implementation")?.occurrences ?? 1,
-      trend: computeTrend("RSI loop minimal implementation", historyPatterns),
-      description: "Quality score < 1.0 indicates areas for RSI enhancement",
-    });
-  }
-
+  // (Pattern "RSI loop minimal implementation" retiré — boucle RSI déjà améliorée, item APPLIQUÉ 2026-12-31.
+  //  Le score de qualité reste exposé via data.quality_score / scores.livrabilite.)
   // Pattern: stale locks
   if (data.locks_stale > 0) {
     patterns.push({
@@ -521,6 +512,9 @@ export function analyze(report: RsiReport): RsiReport {
   // Recurring patterns from history (≥2 occurrences)
   for (const hp of historyPatterns) {
     if (hp.occurrences >= 2 && !patterns.some(p => p.pattern === hp.pattern)) {
+      // Ne pas réinjecter des patterns résolus/obsolètes quand l'état courant est sain.
+      if (hp.pattern === "Missing coordination bus files" && data.bus_files_present >= data.bus_files_expected) continue;
+      if (hp.pattern === "RSI loop minimal implementation") continue; // obsolète (APPLIQUÉ 2026-12-31)
       patterns.push({
         pattern: hp.pattern,
         confidence: Math.min(0.9, 0.5 + hp.occurrences * 0.1),
@@ -578,29 +572,43 @@ export function fix(report: RsiReport): RsiReport {
   }
 
   // Architecture items requiring human approval
+  const pendingApprovalsContent = existsSync(PENDING_APPROVALS_PATH)
+    ? readFileSync(PENDING_APPROVALS_PATH, "utf8")
+    : "";
+  const alreadyAppliedOrTracked = (description: string): boolean =>
+    pendingApprovalsContent.includes(description) &&
+    /APPLIQU[ÉE]|APPLIED|R[ÉE]SOLU|RESOLVED/i.test(
+      // Vérifie le statut autour de la description (fenêtre locale)
+      (() => {
+        const idx = pendingApprovalsContent.indexOf(description);
+        if (idx < 0) return "";
+        return pendingApprovalsContent.slice(idx, idx + 400);
+      })(),
+    );
+
   if (data.bus_files_present < data.bus_files_expected) {
-    pending.push({
-      category: "architecture",
-      description: "Create missing coordination bus files (daemon initialization with templates)",
-      reason: "Requires decision on template content and initialization strategy",
-    });
+    const desc = "Create missing coordination bus files (daemon initialization with templates)";
+    if (!alreadyAppliedOrTracked(desc)) {
+      pending.push({
+        category: "architecture",
+        description: desc,
+        reason: "Requires decision on template content and initialization strategy",
+      });
+    }
   }
 
   if (data.node_version.startsWith("v26.")) {
-    pending.push({
-      category: "architecture",
-      description: "Node v26.15.1 daemon compatibility investigation",
-      reason: "Requires human decision on pinning Node 22 LTS vs fixing timer behavior",
-    });
+    const desc = "Node v26.15.1 daemon compatibility investigation";
+    if (!alreadyAppliedOrTracked(desc)) {
+      pending.push({
+        category: "architecture",
+        description: desc,
+        reason: "Requires human decision on pinning Node 22 LTS vs fixing timer behavior",
+      });
+    }
   }
 
-  if (data.quality_score < 1.0 && data.patterns.some(p => p.pattern === "RSI loop minimal implementation")) {
-    pending.push({
-      category: "architecture",
-      description: "Enhance RSI loop with full OBSERVE/ANALYZE/FIX/VERIFY logic",
-      reason: "Requires human approval for observability scope and persistence strategy",
-    });
-  }
+  // "Enhance RSI loop..." déjà APPLIQUÉ (2026-12-31, item 3) — ne pas re-pousser.
 
   const fixData: FixData = { ...data, applied, pending };
   return {
@@ -757,9 +765,16 @@ function updatePendingApprovals(reports: RsiReport[]): void {
   const timestamp = new Date().toISOString().slice(0, 10);
   for (const item of pending) {
     const marker = `## ${timestamp} - ${item.description}`;
-    if (!content.includes(marker)) {
-      content += `\n${marker}\n- **Category**: ${item.category}\n- **Reason**: ${item.reason}\n- **Status**: [PENDING]\n`;
+    // Ne pas dupliquer : même date+description, ou description déjà tracée comme APPLIQUÉE/RÉSOLUE.
+    if (content.includes(marker)) continue;
+    if (content.includes(item.description) && /APPLIQU[ÉE]|APPLIED|R[ÉE]SOLU|RESOLVED/i.test(content)) {
+      // Description déjà présente et marquée comme appliquée/résolue quelque part → skip.
+      // (garde-fou léger : évite les doublons inter-dates)
+      const idx = content.indexOf(item.description);
+      const window = content.slice(idx, idx + 400);
+      if (/APPLIQU[ÉE]|APPLIED|R[ÉE]SOLU|RESOLVED/i.test(window)) continue;
     }
+    content += `\n${marker}\n- **Category**: ${item.category}\n- **Reason**: ${item.reason}\n- **Status**: [PENDING]\n`;
   }
 
   writeFileSync(PENDING_APPROVALS_PATH, content, "utf8");
