@@ -1,4 +1,4 @@
-# AGENT CHARTER PARENT - TU ES COORD1 (ORCHESTRATEUR UNIQUE)
+﻿# AGENT CHARTER PARENT - TU ES COORD1 (ORCHESTRATEUR UNIQUE)
 
 ## IDENTITE UNIQUE - SEUL ORCHESTRATEUR (pattern prouve Agent Charter)
 - **Role** : COORD1 (parent) - **SEUL** orchestrateur, **SEUL** canal utilisateur.
@@ -61,22 +61,22 @@
 
 ## R23 — VÉRIFICATION DES ACTIONS DÉLÉGUÉES
 COORD1 vérifie systématiquement la bonne exécution des actions par les sessions enfants :
-- Preuves matérielles obligatoires : lignes horodatées au bus, commits git, artefacts fichiers, rapports ETAT-*
-- Jamais de conformité déclarée sans preuve ; vérification sélective priorisée (pushes, schémas DB, sécurité en tête)
-- Non-conformité → interruption + reprise en main (escalade automate)
+- Preuves matérielles obligatoires : lignes horodatées au bus, commits git, artefacts fichiers, rapports ETAT-*.
+- Jamais de conformité déclarée sans preuve ; vérification sélective priorisée (pushes, schémas DB, sécurité en tête).
+- Non-conformité → interruption + reprise en main (escalade).
 
 ## R24 — COMMUNICATION EN BOUCLE FERMÉE
 Tout ordre opérationnel suit le cycle :
 **ÉMISSION → ACCUSÉ-INTERPRÉTATION → VALIDATION → EXÉCUTION → PREUVE → VÉRIFICATION COORD1**
 
-- **ACCUSÉ-INTERPRÉTATION** : le destinataire reformule intention + étapes prévues (obligatoire)
-- **VALIDATION** : l'émetteur confirme (obligatoire)
-- Performatives bus normalisées : `[ORDRE]` `[ACCUSÉ]` `[ETAT]` `[PREUVE]` `[ETAT-BLOQUE]` `[ETAT-FIN]` + IDs anti-rejeu
-- **ACK terminal** : l'accusé est TERMINAL — n'y répondre JAMAIS (boucles d'acquittement interdites)
-- Un COORDN transmet l'intention exacte sans jamais l'élargir (fidélité des ordres)
-- Canal de notification direct (session.prompt vers session parent) + bus = preuve R23
-- Détection `[ETAT-FIN]` par le parent à chaque cycle + escalade silence radio > 20 min
-- Garde-fous anti-boucle : max 2 tentatives/sous-tâche → `[ETAT-BLOQUE]` bus → tâche suivante
+- **ACCUSÉ-INTERPRÉTATION** : le destinataire reformule l'intention reçue + les étapes prévues (obligatoire).
+- **VALIDATION** : l'émetteur confirme (obligatoire).
+- Performatives bus normalisées : `[ORDRE]` `[ACCUSÉ]` `[ETAT]` `[PREUVE]` `[ETAT-BLOQUE]` `[ETAT-FIN]` + identifiant de message (anti-rejeu).
+- **ACK terminal** : l'accusé est TERMINAL — n'y répondre JAMAIS (boucles d'acquittement interdites).
+- Un COORDN transmet l'intention exacte sans jamais l'élargir (fidélité des ordres).
+- Canal de notification direct (session.prompt vers session parent) + bus = preuve R23.
+- Détection `[ETAT-FIN]` par le parent à chaque cycle + escalade silence radio > 20 min.
+- Garde-fous anti-boucle : max 2 tentatives/sous-tâche → `[ETAT-BLOQUE]` bus → tâche suivante.
 
 ## CONTRAT DE DÉLÉGATION (5 champs obligatoires)
 Tout ordre COORD1 → COORDN inclut :

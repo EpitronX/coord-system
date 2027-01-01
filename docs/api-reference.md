@@ -1,4 +1,4 @@
-# Référence API — coord-system
+﻿# Référence API — coord-system
 
 ## `core/config-loader.ts`
 

@@ -1,4 +1,4 @@
-# Fichier de bus : phase1-coord-log.md
+﻿# Fichier de bus : phase1-coord-log.md
 
 ## Rôle
 Journal principal des opérations de coordination (famille REPORT 6 colonnes). Enregistre les événements CONNECT, TASK, REPORT, AUDIT, HEARTBEAT, ACK COORD1, GO COORD1, INSTRUCTION COORD1, RSI, CONFLIT, FIX, NETTOYAGE, RESTAURATION.

@@ -1,7 +1,7 @@
-# Fichier de bus : coord-tasks.md
+﻿# Fichier de bus : coord-tasks.md
 
 ## Rôle
-Ce fichier liste les tâches de coordination actives et en attente. Il sert de "tableau de bord" partagé entre COORD1 et les coordinateurs enfants (COORD2..N) pour suivre l'avancement des missions.
+Ce fichier liste les tâches de coordination actives et en attente. Il sert de « tableau de bord » partagé entre COORD1 et les coordinateurs enfants (COORD2..N) pour suivre l'avancement des missions.
 
 ## Format
 Chaque ligne représente une tâche au format Markdown tableau :

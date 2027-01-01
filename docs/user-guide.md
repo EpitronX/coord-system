@@ -1,4 +1,4 @@
-# Guide utilisateur — coord-system
+﻿# Guide utilisateur — coord-system
 
 ## Objectif
 

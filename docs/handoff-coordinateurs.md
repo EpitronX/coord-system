@@ -1,4 +1,4 @@
-# Fichier de bus : handoff-coordinateurs.md
+﻿# Fichier de bus : handoff-coordinateurs.md
 
 ## Rôle
 Journal des transferts de responsabilité entre coordinateurs (COORD1 → COORDN, COORDN → COORDN, COORDN → COORD1). Assure la traçabilité des passages de relais et la continuité des missions.

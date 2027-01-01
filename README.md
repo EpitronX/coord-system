@@ -6,11 +6,11 @@ Ce dépôt contient la configuration, les templates et les scripts utilisés pou
 
 ## Contenu
 
-- `config/` — Configuration du projet et de la coordination (`coordination.yaml`, `project.yaml`, environnements, plugins).
-- `templates/` — Templates Handlebars pour les bootstraps coordinateurs (`bootstrap-coord1`, `bootstrap-coordn`) et les agents.
-- `scripts/` — Scripts utilitaires de coordination (statut, santé, verrous, ACK, RSI, etc.).
-- `core/` — Noyau du système (à compléter).
-- `docs/` — Documentation (à compléter).
+- `config/` - Configuration du projet et de la coordination (`coordination.yaml`, `project.yaml`, environnements, plugins).
+- `templates/` - Templates Handlebars pour les bootstraps coordinateurs (`bootstrap-coord1`, `bootstrap-coordn`) et les agents.
+- `scripts/` - Scripts utilitaires de coordination (statut, santé, verrous, ACK, RSI, etc.).
+- `core/` - Noyau du système (chargement config, rendu templates, plugins, installateur).
+- `docs/` - Documentation et bus de coordination.
 
 ## Origine
 

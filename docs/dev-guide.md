@@ -1,4 +1,4 @@
-# Guide développeur — coord-system
+﻿# Guide développeur — coord-system
 
 ## Architecture
 
@@ -32,8 +32,10 @@
 
 ## Tests / vérification
 
-Le dépôt est minimal. Validation de base :
+Validation de base :
 
 ```bash
 npm run typecheck
+npm test
+npm run build
 ```

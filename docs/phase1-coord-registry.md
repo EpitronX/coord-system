@@ -1,4 +1,4 @@
-# Fichier de bus : phase1-coord-registry.md
+﻿# Fichier de bus : phase1-coord-registry.md
 
 ## Rôle
 Registre des coordinateurs actifs (COORD1..N). Suit les connexions, missions en cours, statuts et heartbeats. Utilisé par `coord-polling` pour détecter le parallélisme excessif et les heartbeats stale.
