@@ -1,4 +1,4 @@
-# RSI Pending Approvals - coord-system
+﻿# RSI Pending Approvals - coord-system
 
 Architecture-level items requiring human decision (never auto-applied).
 
@@ -39,6 +39,7 @@ Architecture-level items requiring human decision (never auto-applied).
   - `engines: { "node": ">=22 <23" }` ajouté dans `package.json`
   - Note de compatibilité ajoutée dans `README.md`
   - `coord-automation.ts` migré vers `setTimeout` récursif (pattern déjà utilisé par `coord-polling.ts`)
+- **Résidu (2027-01-01, passe finale)** : le runtime courant observé reste Node v26.15.1 (hors contrôle repo) ; le pin `package.json` est en place. Action opérateur : exécuter les daemons sous Node 22 LTS (`nvm use 22` / conteneur `node:22-alpine`).
 
 ### 3. RSI loop enhancement (current implementation is minimal)
 - **Context**: `scripts/rsi-loop.ts` only checks git status, no deep analysis
@@ -48,7 +49,7 @@ Architecture-level items requiring human decision (never auto-applied).
   B. Keep minimal, rely on external automation daemon (MidasERP pattern)
   C. Create separate `rsi-deep.ts` for comprehensive passes
 - **Recommendation**: Option A - enhance in-place, reuse MidasERP `scripts/rsi-loop.ts` patterns
-- **Decision needed**: **APPROUVÉ OPÉRATEUR 2026-12-31 + APPLIQUÉ** (instruction opérateur: « fais mieux RSI »)
+- **Decision needed**: **APPROUVÉ OPÉRATEUR 2026-12-31 + APPLIQUÉ** (instruction opérateur : « fais mieux RSI »)
   - `scripts/rsi-loop.ts` entièrement réécrit avec 4 phases complètes
   - **OBSERVE enrichi** : git, tests (inventaire par fichier), typecheck, build, health, bus/locks, fail-open scan (console.warn/error), TODO/FIXME scan, fraîcheur bus (mtime + dernier commit), pin Node (engines vs version locale)
   - **ANALYZE tendanciel** : relecture `docs/rsi-history.md` (JSONL) — récurrence/évolution patterns, confiance calibrée avec preuves fraîches, trend (stable/increasing/decreasing/new)
@@ -71,3 +72,9 @@ Architecture-level items requiring human decision (never auto-applied).
 - **Category**: architecture
 - **Reason**: Requires human approval for observability scope and persistence strategy
 - **Status**: **APPROUVÉ OPÉRATEUR 2026-12-31 + APPLIQUÉ** (voir item 3 ci-dessus — instruction « fais mieux RSI », flag --deep, analyse tendancielle, scores structurés)
+
+## 2027-01-01 - Passe finale coord-system (R19) — constats
+- **Category**: regle/config (appliqué) + architecture (résidu)
+- **Appliqué** : correction mojibake docs/templates bootstraps (R23/R24 lisibles), alignement `docs/coord-protocol.md` sur R24 (performatives normalisées, boucle fermée, ACK terminal), ajout recherche R19 `docs/rsi-recherches/passe-finale-coord-system.md`, dédup entrées pending dupliquées.
+- **Résidu architecture (inchangé, déjà tracé)** : runtime Node v26.15.1 vs pin 22.x (action opérateur). Aucun autre item architecture nouveau.
+- **Status**: [INFO — pas d'approbation requise pour les correctifs docs/config appliqués]
