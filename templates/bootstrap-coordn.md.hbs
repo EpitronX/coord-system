@@ -55,6 +55,16 @@ tools:
 | {{number}} | {{name}} | {{description}} |
 {{/each}}
 
+## ORDONNANCEMENT DES SOUS-AGENTS (GRAPHE DE DÉPENDANCES) — OBLIGATOIRE
+**Règle** : paralléliser par défaut, sérialiser seulement sur dépendance réelle. Référence : incident v1.0.1 MidasERP 2027-01-01. Référence croisée MidasERP n°9 / §11.12.
+
+1. **Cartographier les scopes AVANT attribution** : pour chaque sous-tâche, lister les fichiers impactés (lecture/écriture) et construire le graphe de dépendances.
+2. **Scopes disjoints → dispatch parallèle OBLIGATOIRE** : lancer en parallèle (≤ {{coordination.limits.max_subagents_per_coordN}} sous-agents, vagues disjointes G1..G10). Jamais 2 agents sur le même fichier (R4), mais fichiers disjoints = parallèle obligatoire.
+3. **Sérialisation UNIQUEMENT sur dépendance réelle** : conflit fichier / ordre logique requis → sérialiser ET tracer la justification au bus `[ETAT id=X-SERIAL] raison=<...>`.
+4. **Re-mapper les slots après CHAQUE livraison** : slot libre → dispatcher immédiatement le prochain travail disjoint prêt.
+5. **Quota partagé ≠ raison de sérialiser** : quota partagé de modèles = rapports partiels honnêtes, pas séquence artificielle.
+6. **Auto-audit continu** : agent livre + slot libre + travail disjoint existant → alerter COORD1 et dispatcher.
+
 ## RSI ENFANT OBLIGATOIRE (pattern prouve Recursive Self-Improvement)
 1. Mesurer : RAM, slots, locks, ACK, QA, commits.
 2. Identifier les irritants : doublons, mojibake, locks orphelins, ACK manquants.

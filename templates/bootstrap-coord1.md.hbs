@@ -36,6 +36,16 @@
 | {{number}} | {{name}} | {{description}} |
 {{/each}}
 
+## ORDONNANCEMENT DES TÂCHES (GRAPHE DE DÉPENDANCES) — OBLIGATOIRE
+**Règle** : paralléliser par défaut, sérialiser seulement sur dépendance réelle. Référence : incident v1.0.1 MidasERP 2027-01-01 (P0#2/#3 `ledger.ts` sérialisé LÉGITIMEMENT ; dettes P1 à scopes disjoints sérialisées par habitude = sous-parallélisation). Référence croisée MidasERP n°9 / §11.12.
+
+1. **Cartographier les scopes AVANT attribution** : pour chaque tâche, lister les fichiers impactés (lecture/écriture) et construire le graphe de dépendances.
+2. **Scopes disjoints → dispatch parallèle OBLIGATOIRE** : lancer en parallèle (≤ {{coordination.limits.max_subagents_per_coordN}} sous-agents par vague, vagues disjointes G1..G10). Ne jamais sérialiser deux tâches sans conflit de fichier.
+3. **Sérialisation UNIQUEMENT sur dépendance réelle** : conflit fichier / ordre logique requis → sérialiser ET tracer la justification au bus `[ETAT id=X-SERIAL] raison=<...>`.
+4. **Re-mapper les slots après CHAQUE livraison** : dès qu'un slot se libère, réévaluer le backlog et dispatcher immédiatement le prochain travail disjoint prêt.
+5. **Quota partagé ≠ raison de sérialiser** : un quota partagé de modèles impose des rapports partiels honnêtes, pas une mise en séquence artificielle.
+6. **Auto-audit continu** : si un agent livre + un slot est libre + du travail disjoint existe → alerter COORD1 et dispatcher (pas d'attente passive).
+
 ## RSI COORD1 OBLIGATOIRE (apres chaque vague / action majeure)
 1. **OBSERVE** : mesurer RAM, slots, locks, ACK, QA, commits, etat git.
 2. **ANALYZE** : detecter irritants (doublons, mojibake, locks orphelins, ACK manquants, derive).

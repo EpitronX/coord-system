@@ -41,6 +41,15 @@ Règles R24 :
 - **Silence radio > 20 min** → escalade COORD1.
 - **Preuve matérielle** (R23) : aucune conformité déclarée sans artefact vérifiable.
 
+## Ordonnancement (graphe de dépendances) — dispatch parallèle
+Règle opérationnelle (référence croisée MidasERP n°9 / §11.12 ; incident v1.0.1 MidasERP 2027-01-01) :
+1. **Cartographier les scopes AVANT attribution** (fichiers impactés par tâche) → graphe de dépendances.
+2. **Scopes disjoints → dispatch parallèle OBLIGATOIRE** (≤10 sous-agents, vagues disjointes G1..G10). Jamais sérialiser sans conflit de fichier.
+3. **Sérialisation UNIQUEMENT sur dépendance réelle** (fichier/ordre logique) + justification tracée au bus : `[ETAT id=X-SERIAL] raison=<...>`.
+4. **Re-mapper les slots après CHAQUE livraison** (slot libre + travail disjoint prêt → dispatch immédiat).
+5. **Quota partagé ≠ raison de sérialiser** (rapports partiels honnêtes prévus).
+6. **Auto-audit** : agent livre + slot libre + travail disjoint existant → alerter COORD1.
+
 ## Validation
 Vérifié par `scripts/coord-doctor.ts` (structure, types, timestamps, doublons).
 

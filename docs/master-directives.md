@@ -20,6 +20,12 @@ Sections Markdown structurées :
 - R23 : preuves matérielles obligatoires (jamais de conformité déclarée sans preuve).
 - R24 : boucle fermée (ACCUSÉ terminal, anti-boucle, fidélité des ordres).
 
+
+## Ordonnancement (graphe de dépendances)
+- Paralléliser par défaut, sérialiser seulement sur dépendance réelle (réf. MidasERP n°9 / §11.12, incident v1.0.1 2027-01-01).
+- Avant attribution : cartographier les scopes fichiers ; scopes disjoints → dispatch parallèle obligatoire (≤10 sous-agents, vagues G1..G10).
+- Sérialisation uniquement si dépendance fichier/ordre logique, justification bus `[ETAT id=X-SERIAL] raison=...`.
+- Re-mapper les slots après chaque livraison ; quota partagé ≠ raison de sérialiser ; auto-audit si slot libre + travail disjoint.
 ## Initialisation
 Créé au premier démarrage de `coord-automation` si absent. Contenu minimal : en-tête + sections vides.
 
